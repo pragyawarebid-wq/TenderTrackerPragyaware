@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tender Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F0F4F8; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 20px; }
+  .app { max-width: 500px; width: 100%; }
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .logo-icon { width: 46px; height: 46px; background: #1D9E75; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon i { font-size: 24px; color: white; }
+  .logo-text h1 { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+  .logo-text p { font-size: 13px; color: #666; margin-top: 2px; }
+  .tab-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab { padding: 8px 18px; border-radius: 99px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid #ddd; background: white; color: #666; transition: all 0.15s; }
+  .tab.active { background: #1D9E75; color: white; border-color: #1D9E75; }
+  .card { background: white; border: 1px solid #e8e8e8; border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .card-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+  .card-title i { font-size: 17px; color: #1D9E75; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: #555; margin-bottom: 7px; }
+  .field input, .field select { width: 100%; padding: 11px 13px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; background: white; color: #1a1a1a; font-family: inherit; outline: none; transition: border 0.15s; }
+  .field input:focus, .field select:focus { border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .cat-btn { padding: 12px 8px; border: 1px solid #e0e0e0; border-radius: 10px; background: #f9f9f9; color: #555; font-size: 13px; font-weight: 500; cursor: pointer; text-align: center; transition: all 0.15s; display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: inherit; }
+  .cat-btn i { font-size: 22px; }
+  .cat-btn:hover { border-color: #1D9E75; color: #0F6E56; background: #E1F5EE; }
+  .cat-btn.selected { border: 2px solid #1D9E75; background: #E1F5EE; color: #0F6E56; font-weight: 600; }
+  .counter { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .cnt-btn { width: 44px; height: 44px; border: 1px solid #ddd; border-radius: 10px; background: #f5f5f5; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #333; transition: all 0.15s; font-family: inherit; }
+  .cnt-btn:hover { background: #E1F5EE; border-color: #1D9E75; color: #0F6E56; }
+  .cnt-val { font-size: 32px; font-weight: 600; color: #1a1a1a; min-width: 52px; text-align: center; }
+  .date-display { padding: 11px 13px; border: 1px solid #e8e8e8; border-radius: 10px; background: #f9f9f9; font-size: 14px; color: #444; font-weight: 500; }
+  .submit-btn { width: 100%; padding: 14px; background: #1D9E75; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 2px 8px rgba(29,158,117,0.3); }
+  .submit-btn:hover { background: #0F6E56; }
+  .submit-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+  .status { padding: 13px 16px; border-radius: 10px; font-size: 14px; text-align: center; display: none; margin-bottom: 14px; line-height: 1.5; }
+  .status.success { background: #E1F5EE; color: #0F6E56; border: 1px solid #5DCAA5; }
+  .status.error { background: #FFEBEB; color: #A32D2D; border: 1px solid #F09595; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .setup-step { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .step-num { width: 26px; height: 26px; background: #1D9E75; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 14px; color: #333; line-height: 1.6; }
+  .step-text code { background: #f0f0f0; border: 1px solid #e0e0e0; border-radius: 5px; padding: 1px 7px; font-family: monospace; font-size: 12px; color: #0F6E56; }
+  .code-box { background: #1a1a2e; border-radius: 10px; padding: 14px; font-family: monospace; font-size: 12px; color: #a8ff78; line-height: 1.8; overflow-x: auto; white-space: pre; margin: 10px 0; }
+  .copy-btn { padding: 9px 16px; border: 1px solid #ddd; border-radius: 8px; background: white; font-size: 13px; cursor: pointer; font-family: inherit; color: #333; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
+  .copy-btn:hover { background: #f0f0f0; }
+  .url-saved { font-size: 13px; color: #0F6E56; margin-top: 8px; display: none; font-weight: 500; }
+  .save-url-btn { margin-top: 10px; padding: 10px 18px; background: #1D9E75; color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; font-family: inherit; font-weight: 500; }
+  .save-url-btn:hover { background: #0F6E56; }
+  .hint { font-size: 12px; color: #999; text-align: center; margin-top: 10px; }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  .tender-ids-wrap { margin-top: 14px; }
+  .tender-id-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .tender-id-row .tid-label { font-size: 13px; font-weight: 600; color: #1D9E75; min-width: 26px; }
+  .tender-id-row input { flex: 1; padding: 9px 12px; border: 1px solid #ddd; border-radius: 9px; font-size: 14px; font-family: inherit; outline: none; transition: border 0.15s; }
+  .tender-id-row input:focus { border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+
+  .val-ids-wrap { margin-top: 14px; }
+  .val-id-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .val-id-row .vid-label { font-size: 13px; font-weight: 600; color: #E8820C; min-width: 26px; }
+  .val-id-row input { flex: 1; padding: 9px 12px; border: 1px solid #ddd; border-radius: 9px; font-size: 14px; font-family: inherit; outline: none; transition: border 0.15s; }
+  .val-id-row input:focus { border-color: #E8820C; box-shadow: 0 0 0 3px rgba(232,130,12,0.12); }
+  .orange-btn { width: 100%; padding: 14px; background: #E8820C; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 2px 8px rgba(232,130,12,0.3); }
+  .orange-btn:hover { background: #C46A08; }
+  .orange-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+  .section-divider { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; }
+  .section-divider span { font-size: 12px; color: #bbb; white-space: nowrap; }
+  .section-divider::before, .section-divider::after { content:''; flex:1; height:1px; background:#eee; }
+  .val-stat { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; color: #333; }
+  .val-stat:last-child { border-bottom: none; }
+  .val-stat strong { color: #1D9E75; font-size: 16px; }
+  .auto-tag { display: inline-flex; align-items: center; gap: 4px; background: #E1F5EE; color: #0F6E56; border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-file-check"></i></div>
+    <div class="logo-text">
+      <h1>Tender Tracker</h1>
+      <p>Check qualifications, keep records</p>
+    </div>
+  </div>
+
+  <div class="tab-row">
+    <div class="tab active" onclick="showTab('entry', this)">📋 Entry</div>
+    <div class="tab" onclick="showTab('validation', this)">✅ No. Validation</div>
+    <div class="tab" onclick="showTab('setup', this)">⚙️ Setup</div>
+  </div>
+
+  <!-- ═══════════ ENTRY TAB ═══════════ -->
+  <div id="entry" class="section active">
+
+    <div class="card">
+      <div class="field">
+        <label><i class="ti ti-user" style="font-size:14px;vertical-align:-1px;margin-right:4px;"></i>Your Name</label>
+        <input type="text" id="emp-name" placeholder="Enter your name..." />
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>
+          <i class="ti ti-calendar" style="font-size:14px;vertical-align:-1px;margin-right:4px;"></i>
+          Date &amp; Time
+          <span class="auto-tag"><i class="ti ti-refresh" style="font-size:11px;"></i> Auto</span>
+        </label>
+        <div class="date-display" id="date-show"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field" style="margin-bottom:0">
+        <label><i class="ti ti-layout-grid" style="font-size:14px;vertical-align:-1px;margin-right:4px;"></i>Select Category</label>
+        <div class="cat-grid" style="margin-top:8px;">
+          <button class="cat-btn" onclick="selectCat(this,'IT Services')"><i class="ti ti-users"></i>IT Services</button>
+          <button class="cat-btn" onclick="selectCat(this,'Manpower')"><i class="ti ti-users"></i>Manpower</button>
+          <button class="cat-btn" onclick="selectCat(this,'SMS')"><i class="ti ti-message"></i>SMS</button>
+          <button class="cat-btn" onclick="selectCat(this,'Chatbot')"><i class="ti ti-robot"></i>Chatbot</button>
+          <button class="cat-btn" onclick="selectCat(this,'Licence')"><i class="ti ti-license"></i>Licence</button>
+          <button class="cat-btn" onclick="selectCat(this,'spotbilling')"><i class="ti ti-id-badge"></i>spotbilling</button>
+          <button class="cat-btn" onclick="selectCat(this,'Other')"><i class="ti ti-dots"></i>Other</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clipboard-check"></i>How many tenders qualified?</div>
+      <div class="counter">
+        <button class="cnt-btn" onclick="changeCount(-1)">−</button>
+        <div class="cnt-val" id="count-val">0</div>
+        <button class="cnt-btn" onclick="changeCount(1)">+</button>
+        <span style="font-size:14px;color:#888;">tenders</span>
+      </div>
+      <div class="tender-ids-wrap" id="tender-ids-wrap" style="display:none;">
+        <div class="section-divider"><span>Enter Tender IDs</span></div>
+        <div id="tender-id-fields"></div>
+      </div>
+    </div>
+
+    <div id="status-msg" class="status"></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitData()">
+      <i class="ti ti-send" style="font-size:19px;"></i>
+      Save to Google Sheet
+    </button>
+    <p class="hint">Data will be saved directly to your Google Sheet</p>
+  </div>
+
+  <!-- ═══════════ VALIDATION TAB ═══════════ -->
+  <div id="validation" class="section">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-shield-check"></i>No. Validation — Employee Record</div>
+      <div class="field">
+        <label><i class="ti ti-user" style="font-size:14px;vertical-align:-1px;margin-right:4px;"></i>Employee Name</label>
+        <input type="text" id="val-emp-name" placeholder="Enter employee name..." oninput="updateValSummary()" />
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label>
+          <i class="ti ti-circle-check" style="font-size:14px;vertical-align:-1px;margin-right:4px;color:#E8820C;"></i>
+          How many tenders validated?
+        </label>
+        <div class="counter">
+          <button class="cnt-btn" onclick="changeValCount(-1)">−</button>
+          <div class="cnt-val" id="val-count-val" style="color:#E8820C;">0</div>
+          <button class="cnt-btn" onclick="changeValCount(1)">+</button>
+          <span style="font-size:14px;color:#888;">validated</span>
+        </div>
+        <div class="val-ids-wrap" id="val-ids-wrap" style="display:none; margin-top:14px;">
+          <div class="section-divider"><span>Enter Validated Tender IDs</span></div>
+          <div id="val-id-fields"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="val-summary-card" style="display:none;">
+      <div style="font-size:14px;font-weight:600;color:#333;margin-bottom:10px;">📊 Validation Summary</div>
+      <div id="val-summary-content"></div>
+    </div>
+
+    <div id="val-status-msg" class="status"></div>
+    <button class="orange-btn" id="val-submit-btn" onclick="submitValidation()">
+      <i class="ti ti-shield-check" style="font-size:19px;"></i>
+      Save Validation to Sheet
+    </button>
+    <p class="hint">Validated count will be recorded in a separate column</p>
+  </div>
+
+  <!-- ═══════════ SETUP TAB ═══════════ -->
+  <div id="setup" class="section">
+    <div class="card">
+      <p style="font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:16px;">Connect to Google Sheet</p>
+
+      <div class="setup-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Create a Google Sheet — name it <code>Tender Tracker</code><br>
+        Add these headers in row 1:<br>
+        <code>Date</code> | <code>Name</code> | <code>Category</code> | <code>Tender Count</code> | <code>Tender IDs</code> | <code>Validated Count</code> | <code>Validated IDs</code> | <code>Time</code></div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">2</div>
+        <div class="step-text">In the Sheet → click <code>Extensions</code> → <code>Apps Script</code></div>
+      </div>
+
+      <div class="setup-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Delete existing code and paste this:</div>
+      </div>
+
+      <div class="code-box">function doPost(e) {
+  var sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    data.date,
+    data.naam,
+    data.category,
+    data.count,
+    data.tenderIds,
+    data.validatedCount,
+    data.validatedIds,
+    data.time
+  ]);
+  return ContentService
+    .createTextOutput(
+      JSON.stringify({status:'ok'})
+    )
+    .setMimeType(
+      ContentService.MimeType.JSON
+    );
+}</div>
+      <button class="copy-btn" onclick="copyCode()">
+        <i class="ti ti-copy" style="font-size:15px;"></i> Copy Code
+      </button>
+
+      <div class="setup-step" style="margin-top:14px;">
+        <div class="step-num">4</div>
+        <div class="step-text">Press Ctrl+S to save → click <code>Deploy</code> → <code>New Deployment</code></div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">5</div>
+        <div class="step-text">Type: <code>Web App</code> | Execute as: <code>Me</code> | Access: <code>Anyone</code> → Deploy</div>
+      </div>
+      <div class="setup-step">
+        <div class="step-num">6</div>
+        <div class="step-text">If permission is requested → <code>Authorize access</code> → select Gmail → Allow</div>
+      </div>
+      <div class="setup-step" style="margin-bottom:0;">
+        <div class="step-num">7</div>
+        <div class="step-text">Copy the <b>Web App URL</b> you receive and paste it below ✓</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field" style="margin-bottom:0">
+        <label>Google Sheet Web App URL:</label>
+        <input type="text" id="sheet-url" placeholder="https://script.google.com/macros/s/..." />
+        <button class="save-url-btn" onclick="saveUrl()">Save URL ✓</button>
+        <div class="url-saved" id="url-saved">✓ URL saved! Go to the Entry tab now.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var selectedCat = '';
+var count = 0;
+var valCount = 0;
+
+function init() {
+  updateClock();
+  setInterval(updateClock, 1000);
+  try {
+    var saved = localStorage.getItem('tt-sheet-url');
+    if (saved) document.getElementById('sheet-url').value = saved;
+  } catch(e){}
+}
+
+function updateClock() {
+  var now = new Date();
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var h = now.getHours();
+  var m = String(now.getMinutes()).padStart(2,'0');
+  var s = String(now.getSeconds()).padStart(2,'0');
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  var dateStr = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+  var timeStr = h + ':' + m + ':' + s + ' ' + ampm;
+  var el = document.getElementById('date-show');
+  if (el) el.textContent = dateStr + '   |   ' + timeStr;
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+function selectCat(el, cat) {
+  document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedCat = cat;
+}
+
+function changeCount(d) {
+  count = Math.max(0, count + d);
+  document.getElementById('count-val').textContent = count;
+  renderTenderIdFields();
+}
+
+function renderTenderIdFields() {
+  var wrap = document.getElementById('tender-ids-wrap');
+  var container = document.getElementById('tender-id-fields');
+  if (count === 0) { wrap.style.display = 'none'; container.innerHTML = ''; return; }
+  wrap.style.display = 'block';
+  var existing = [];
+  container.querySelectorAll('input').forEach(function(inp){ existing.push(inp.value); });
+  container.innerHTML = '';
+  for (var i = 0; i < count; i++) {
+    var row = document.createElement('div');
+    row.className = 'tender-id-row';
+    row.innerHTML = '<span class="tid-label">#' + (i+1) + '</span>' +
+      '<input type="text" placeholder="Enter Tender ID..." value="' + (existing[i] || '') + '" />';
+    container.appendChild(row);
+  }
+}
+
+function getTenderIds() {
+  var ids = [];
+  document.querySelectorAll('#tender-id-fields input').forEach(function(inp){
+    ids.push(inp.value.trim() || '—');
+  });
+  return ids.join(', ');
+}
+
+function changeValCount(d) {
+  valCount = Math.max(0, valCount + d);
+  document.getElementById('val-count-val').textContent = valCount;
+  renderValIdFields();
+  updateValSummary();
+}
+
+function renderValIdFields() {
+  var wrap = document.getElementById('val-ids-wrap');
+  var container = document.getElementById('val-id-fields');
+  if (valCount === 0) { wrap.style.display = 'none'; container.innerHTML = ''; return; }
+  wrap.style.display = 'block';
+  var existing = [];
+  container.querySelectorAll('input').forEach(function(inp){ existing.push(inp.value); });
+  container.innerHTML = '';
+  for (var i = 0; i < valCount; i++) {
+    var row = document.createElement('div');
+    row.className = 'val-id-row';
+    row.innerHTML = '<span class="vid-label">V' + (i+1) + '</span>' +
+      '<input type="text" placeholder="Validated Tender ID..." value="' + (existing[i] || '') + '" />';
+    container.appendChild(row);
+  }
+}
+
+function getValIds() {
+  var ids = [];
+  document.querySelectorAll('#val-id-fields input').forEach(function(inp){
+    ids.push(inp.value.trim() || '—');
+  });
+  return ids.join(', ');
+}
+
+function updateValSummary() {
+  var naam = document.getElementById('val-emp-name').value.trim();
+  var card = document.getElementById('val-summary-card');
+  var content = document.getElementById('val-summary-content');
+  if (!naam || valCount === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  content.innerHTML =
+    '<div class="val-stat"><span>👤 Employee</span><strong>' + naam + '</strong></div>' +
+    '<div class="val-stat"><span>✅ Tenders Validated</span><strong>' + valCount + '</strong></div>';
+}
+
+function getDateTimeStrings() {
+  var now = new Date();
+  var dateStr = now.getDate() + '/' + (now.getMonth()+1) + '/' + now.getFullYear();
+  var h = now.getHours();
+  var m = String(now.getMinutes()).padStart(2,'0');
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  var timeStr = h + ':' + m + ' ' + ampm;
+  return { date: dateStr, time: timeStr };
+}
+
+function submitData() {
+  var naam = document.getElementById('emp-name').value.trim();
+  var sheetUrl = '';
+  try { sheetUrl = localStorage.getItem('tt-sheet-url') || ''; } catch(e){}
+
+  if (!naam) { showStatus('⚠️ Please enter your name!', 'error', 'status-msg'); return; }
+  if (!selectedCat) { showStatus('⚠️ Please select a category!', 'error', 'status-msg'); return; }
+  if (count === 0) { showStatus('⚠️ Please add at least 1 tender count!', 'error', 'status-msg'); return; }
+  if (!sheetUrl) { showStatus('⚠️ Please save the Sheet URL in Setup first!', 'error', 'status-msg'); return; }
+
+  var dt = getDateTimeStrings();
+  var btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader" style="font-size:19px;animation:spin 1s linear infinite;"></i> Saving...';
+
+  fetch(sheetUrl, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date: dt.date, naam: naam, category: selectedCat, count: count, tenderIds: getTenderIds(), validatedCount: '', validatedIds: '', time: dt.time })
+  }).then(function() {
+    showStatus('✓ ' + naam + ' checked ' + count + ' ' + selectedCat + ' tenders — Saved to Sheet!', 'success', 'status-msg');
+    document.getElementById('emp-name').value = '';
+    document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('selected'); });
+    selectedCat = ''; count = 0;
+    document.getElementById('count-val').textContent = '0';
+    document.getElementById('tender-id-fields').innerHTML = '';
+    document.getElementById('tender-ids-wrap').style.display = 'none';
+  }).catch(function() {
+    showStatus('❌ Something went wrong. Please check the Sheet URL.', 'error', 'status-msg');
+  }).finally(function() {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-send" style="font-size:19px;"></i> Save to Google Sheet';
+  });
+}
+
+function submitValidation() {
+  var naam = document.getElementById('val-emp-name').value.trim();
+  var sheetUrl = '';
+  try { sheetUrl = localStorage.getItem('tt-sheet-url') || ''; } catch(e){}
+
+  if (!naam) { showStatus('⚠️ Please enter employee name!', 'error', 'val-status-msg'); return; }
+  if (valCount === 0) { showStatus('⚠️ At least 1 tender must be validated!', 'error', 'val-status-msg'); return; }
+  if (!sheetUrl) { showStatus('⚠️ Please save the Sheet URL in Setup first!', 'error', 'val-status-msg'); return; }
+
+  var dt = getDateTimeStrings();
+  var btn = document.getElementById('val-submit-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader" style="font-size:19px;animation:spin 1s linear infinite;"></i> Saving...';
+
+  fetch(sheetUrl, {
+    method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date: dt.date, naam: naam, category: 'Validation', count: '', tenderIds: '', validatedCount: valCount, validatedIds: getValIds(), time: dt.time })
+  }).then(function() {
+    showStatus('✓ ' + naam + ' validated ' + valCount + ' tenders — Saved to Sheet!', 'success', 'val-status-msg');
+    document.getElementById('val-emp-name').value = '';
+    valCount = 0;
+    document.getElementById('val-count-val').textContent = '0';
+    document.getElementById('val-id-fields').innerHTML = '';
+    document.getElementById('val-ids-wrap').style.display = 'none';
+    document.getElementById('val-summary-card').style.display = 'none';
+  }).catch(function() {
+    showStatus('❌ Something went wrong. Please check the Sheet URL.', 'error', 'val-status-msg');
+  }).finally(function() {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-shield-check" style="font-size:19px;"></i> Save Validation to Sheet';
+  });
+}
+
+function saveUrl() {
+  var url = document.getElementById('sheet-url').value.trim();
+  if (!url) { alert('Please enter the URL first!'); return; }
+  try { localStorage.setItem('tt-sheet-url', url); } catch(e){}
+  var el = document.getElementById('url-saved');
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display = 'none'; }, 3000);
+}
+
+function copyCode() {
+  var code = 'function doPost(e) {\n  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();\n  var data = JSON.parse(e.postData.contents);\n  sheet.appendRow([data.date, data.naam, data.category, data.count, data.tenderIds, data.validatedCount, data.validatedIds, data.time]);\n  return ContentService.createTextOutput(JSON.stringify({status:\'ok\'})).setMimeType(ContentService.MimeType.JSON);\n}';
+  navigator.clipboard.writeText(code).then(function(){
+    showStatus('✓ Code copied! Now paste it in Apps Script.', 'success', 'status-msg');
+    showTab('entry', document.querySelector('.tab'));
+  }).catch(function(){
+    showStatus('Could not copy — please select and copy manually.', 'error', 'status-msg');
+  });
+}
+
+function showStatus(msg, type, elId) {
+  var el = document.getElementById(elId);
+  el.textContent = msg;
+  el.className = 'status ' + type;
+  el.style.display = 'block';
+  setTimeout(function(){ el.style.display = 'none'; }, 4000);
+}
+
+init();
+</script>
+</body>
+</html>
